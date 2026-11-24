@@ -35,4 +35,22 @@ public readonly union PlainDateTimeAttributeValue<TModel>(
 			null => null,
 		};
 	}
+
+	/// <summary>
+	/// Implicitly convert a nullable <see cref="DateTime" /> to a
+	/// <see cref="PlainDateTimeAttributeValue{TModel}" />.
+	/// </summary>
+	public static implicit operator PlainDateTimeAttributeValue<TModel>(DateTime? value)
+	{
+		return value is DateTime dt ? new(dt) : default;
+	}
+
+	/// <summary>
+	/// Implicitly convert a nullable <see cref="DateOnly" /> to a
+	/// <see cref="PlainDateTimeAttributeValue{TModel}" />.
+	/// </summary>
+	public static implicit operator PlainDateTimeAttributeValue<TModel>(DateOnly? value)
+	{
+		return value is DateOnly d ? new(d) : default;
+	}
 }
