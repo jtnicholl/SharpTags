@@ -63,4 +63,19 @@ public readonly union ListAttributeValue<TModel>(
 	{
 		return value is PlainText pt ? new(pt) : default;
 	}
+
+	/// <summary>
+	/// Implicitly convert a <see cref="ListAttributeValue" /> to a
+	/// <see cref="ListAttributeValue{TModel}" />.
+	/// </summary>
+	public static implicit operator ListAttributeValue<TModel>(ListAttributeValue value)
+	{
+		return value switch
+		{
+			PlainText pt => new(pt),
+			IEnumerable<PlainText> ie => new(ie),
+			IEnumerable<string> ie => new(ie),
+			null => default,
+		};
+	}
 }

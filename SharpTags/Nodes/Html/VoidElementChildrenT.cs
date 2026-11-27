@@ -2,6 +2,7 @@
 
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.Contracts;
 using System.Text;
 
 namespace SharpTags.Nodes.Html;
@@ -24,6 +25,7 @@ internal sealed class VoidElementChildren<TModel> : IList<MarkupNode<TModel>>
 
 	internal VoidElementChildren(ReadOnlyMemory<byte> name)
 	{
+		Contract.Assert(Ascii.IsValid(name.Span));
 		this.name = name;
 	}
 

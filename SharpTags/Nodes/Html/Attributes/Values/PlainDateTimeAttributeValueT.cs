@@ -26,8 +26,8 @@ public readonly union PlainDateTimeAttributeValue<TModel>(
 	{
 		return this switch
 		{
-			DateTime dt => dt == default ? null : new(dt),
-			DateOnly d => d == default ? null : new(d),
+			DateTime dt => new(dt),
+			DateOnly d => new(d),
 			Func<TModel, DateTime> f => new(f.Invoke(value)),
 			Func<TModel, DateOnly> f => new(f.Invoke(value)),
 			Func<TModel, DateTime?> f => f.Invoke(value) is DateTime dt ? new(dt) : null,
@@ -52,5 +52,21 @@ public readonly union PlainDateTimeAttributeValue<TModel>(
 	public static implicit operator PlainDateTimeAttributeValue<TModel>(DateOnly? value)
 	{
 		return value is DateOnly d ? new(d) : default;
+	}
+
+	/// <summary>
+	/// Implicitly convert a <see cref="PlainDateTimeAttributeValue" /> to a
+	/// typed <see cref="PlainDateTimeAttributeValue{TModel}" />.
+	/// </summary>
+	public static implicit operator PlainDateTimeAttributeValue<TModel>(
+		PlainDateTimeAttributeValue value
+	)
+	{
+		return value switch
+		{
+			DateTime dt => new(dt),
+			DateOnly d => new(d),
+			null => default,
+		};
 	}
 }
