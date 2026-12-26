@@ -97,6 +97,8 @@ internal sealed class ElementGenerator
 			await WriteHtmlAttributeProperty(generator, element, attribute, true);
 		}
 
+		await WriteChildrenProperty(generator, element, true);
+
 		await generator.Write(
 			"private protected override global::System.Collections.Generic." +
 			"IEnumerable<global::SharpTags.Nodes.Html.Attributes." +
@@ -129,18 +131,21 @@ internal sealed class ElementGenerator
 		{
 			await generator.Write("() : base(ElementNames.");
 			await generator.Write(name);
-			await generator.Write(", true, new VoidElementChildren<TModel>(ElementNames.");
-			await generator.Write(name);
-			await generator.Write(")) { }");
+			await generator.Write(", true) { }");
+			await generator.NewLine();
 		}
 		else
 		{
-			await generator.Write("(params ReadOnlySpan<");
-			await generator.Write("MarkupNode<TModel>> children) : base(ElementNames.");
+			await generator.Write(
+				"(params ReadOnlySpan<MarkupNode<TModel>> children) : base(ElementNames."
+			);
 			await generator.Write(name);
-			await generator.Write(", false, children.ToList()) { }");
+			await generator.Write(", false)");
+			await using (await generator.Block())
+			{
+				await generator.Write("Children = new(this, children);");
+			}
 
-			await generator.NewLine();
 			await generator.NewLine();
 
 			await generator.WriteSummary(
@@ -150,10 +155,26 @@ internal sealed class ElementGenerator
 			);
 			await generator.Write("public ");
 			await generator.Write(name);
-			await generator.Write("(IEnumerable<");
-			await generator.Write("MarkupNode<TModel>> children) : base(ElementNames.");
+			await generator.Write(
+				"(IEnumerable<MarkupNode<TModel>> children) : base(ElementNames."
+			);
 			await generator.Write(name);
-			await generator.Write(", false, children.ToList()) { }");
+			await generator.Write(", false)");
+			await using (await generator.Block())
+			{
+				await generator.Write("Children = new(this, children);");
+			}
+		}
+		await generator.NewLine();
+
+		await generator.Write("internal override bool AncestorOf(object item) => ");
+		if (element.Void)
+		{
+			await generator.Write("false;");
+		}
+		else
+		{
+			await generator.Write("Children.RecursivelyContains(item);");
 		}
 	}
 
@@ -185,6 +206,8 @@ internal sealed class ElementGenerator
 		{
 			await WriteHtmlAttributeProperty(generator, element, attribute, false);
 		}
+
+		await WriteChildrenProperty(generator, element, false);
 
 		await generator.Write(
 			"private protected override global::System.Collections.Generic." +
@@ -220,18 +243,21 @@ internal sealed class ElementGenerator
 		{
 			await generator.Write("() : base(ElementNames.");
 			await generator.Write(name);
-			await generator.Write(", true, new VoidElementChildren(ElementNames.");
-			await generator.Write(name);
-			await generator.Write(")) { }");
+			await generator.Write(", true) { }");
+			await generator.NewLine();
 		}
 		else
 		{
-			await generator.Write("(params ReadOnlySpan<");
-			await generator.Write("MarkupNode> children) : base(ElementNames.");
+			await generator.Write(
+				"(params ReadOnlySpan<MarkupNode> children) : base(ElementNames."
+			);
 			await generator.Write(name);
-			await generator.Write(", false, children.ToList()) { }");
+			await generator.Write(", false)");
+			await using (await generator.Block())
+			{
+				await generator.Write("Children = new(this, children);");
+			}
 
-			await generator.NewLine();
 			await generator.NewLine();
 
 			await generator.WriteSummary(
@@ -241,12 +267,14 @@ internal sealed class ElementGenerator
 			);
 			await generator.Write("public ");
 			await generator.Write(name);
-			await generator.Write("(IEnumerable<");
-			await generator.Write("MarkupNode> children) : base(ElementNames.");
+			await generator.Write("(IEnumerable<MarkupNode> children) : base(ElementNames.");
 			await generator.Write(name);
-			await generator.Write(", false, children.ToList()) { }");
+			await generator.Write(", false)");
+			await using (await generator.Block())
+			{
+				await generator.Write("Children = new(this, children);");
+			}
 		}
-		await generator.NewLine();
 		await generator.NewLine();
 
 		await generator.Write("/// <inheritdoc />");
@@ -277,6 +305,17 @@ internal sealed class ElementGenerator
 					await generator.NewLine();
 				}
 			}
+		}
+		await generator.NewLine();
+
+		await generator.Write("internal override bool AncestorOf(object item) => ");
+		if (element.Void)
+		{
+			await generator.Write("false;");
+		}
+		else
+		{
+			await generator.Write("Children.RecursivelyContains(item);");
 		}
 	}
 
@@ -338,6 +377,43 @@ internal sealed class ElementGenerator
 		await writeTo.NewLine();
 	}
 
+	private static async Task WriteChildrenProperty(
+		SourceGenerator writeTo,
+		HtmlElementDefinition element,
+		bool generic
+	)
+	{
+		await writeTo.Write("/// <inheritdoc />");
+		await writeTo.NewLine();
+		if (element.Void)
+		{
+			await writeTo.Write(
+				"/// <remarks>This is a void element and cannot have " +
+				"children. Any attempts to modify this list will throw an" +
+				" exception.</remarks>");
+			await writeTo.NewLine();
+			await writeTo.Write("public override VoidElementChildren");
+			if (generic)
+			{
+				await writeTo.Write("<TModel>");
+			}
+			await writeTo.Write(" Children { get; } = new(ElementNames.");
+			await writeTo.Write(element.Name);
+			await writeTo.Write(");");
+		}
+		else
+		{
+			await writeTo.Write("public override HtmlElementChildren");
+			if (generic)
+			{
+				await writeTo.Write("<TModel>");
+			}
+			await writeTo.Write(" Children { get; }");
+		}
+		await writeTo.NewLine();
+		await writeTo.NewLine();
+	}
+
 	private static async Task WriteGenericAttributeYield(
 		SourceGenerator writeTo,
 		HtmlAttributeDefinition attribute
@@ -347,7 +423,7 @@ internal sealed class ElementGenerator
 
 		await writeTo.Write("if (");
 		await writeTo.Write(name);
-		await writeTo.Write(".Value is not ");
+		await writeTo.Write(" is not ");
 		if (attribute.Type == HtmlAttributeType.Bool)
 		{
 			await writeTo.Write("(null or false))");

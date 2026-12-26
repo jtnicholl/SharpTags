@@ -2,7 +2,6 @@
 
 using System.Buffers;
 using System.IO.Pipelines;
-using System.Text;
 
 namespace SharpTags.Nodes;
 
@@ -24,21 +23,16 @@ public closed class MarkupElement<TModel> : MarkupNode<TModel>
 	/// <summary>
 	/// Child nodes of the element.
 	/// </summary>
-	public IList<MarkupNode<TModel>> Children { get; }
+	public abstract IList<MarkupNode<TModel>> Children { get; }
 
 	private protected abstract IEnumerable<ITextRender<TModel>> Attributes { get; }
 
-	private protected readonly ReadOnlyMemory<byte> name;
+	internal readonly ReadOnlyMemory<byte> name;
 
-	private protected MarkupElement(
-		ReadOnlyMemory<byte> name,
-		bool selfClosing,
-		IList<MarkupNode<TModel>> children
-	)
+	private protected MarkupElement(ReadOnlyMemory<byte> name, bool selfClosing)
 	{
 		this.name = name;
 		this.SelfClosing = selfClosing;
-		this.Children = children;
 	}
 
 	internal override async ValueTask RenderAsync(
@@ -136,18 +130,5 @@ public closed class MarkupElement<TModel> : MarkupNode<TModel>
 		{
 			utf8Buffer.Write(MarkupElement.SelfClose.Span);
 		}
-	}
-
-	internal override void RecursionCheck(HashSet<object> set)
-	{
-		if (!set.Add(this))
-		{
-			throw new RecursiveRelationshipException(Encoding.UTF8.GetString(this.name.Span));
-		}
-		foreach (var child in Children)
-		{
-			child.RecursionCheck(set);
-		}
-		set.Remove(this);
 	}
 }

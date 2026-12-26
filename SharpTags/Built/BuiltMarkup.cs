@@ -22,7 +22,7 @@ public static class BuiltMarkup
 	/// <returns>An immutable and optimized <see cref="BuiltMarkup{TModel}" />.</returns>
 	public static BuiltMarkup<TModel> Build<TModel>(params ReadOnlySpan<MarkupNode<TModel>> nodes)
 	{
-		return Build(nodes, new(), new());
+		return Build(nodes, true);
 	}
 
 	/// <summary>
@@ -45,7 +45,7 @@ public static class BuiltMarkup
 		bool captureContext
 	)
 	{
-		return Build(nodes, new(), new(), captureContext);
+		return Build(nodes, [], captureContext);
 	}
 
 	/// <summary>
@@ -70,21 +70,19 @@ public static class BuiltMarkup
 	)
 	{
 		ArgumentNullException.ThrowIfNull(nodes);
-		return Build(nodes, new(), new(), captureContext);
+		return Build(nodes, [], captureContext);
 	}
 
 	internal static BuiltMarkup<TModel> Build<TModel>(
 		ReadOnlySpan<MarkupNode<TModel>> nodes,
 		Dictionary<object, IEnumerable> cache,
-		HashSet<object> recursionCheck,
-		bool capContext = true
+		bool capContext
 	)
 	{
 		using var enumerator = nodes.GetEnumerator();
 		return Build<TModel, ReadOnlySpan<MarkupNode<TModel>>.Enumerator>(
 			enumerator,
 			cache,
-			recursionCheck,
 			capContext
 		);
 	}
@@ -92,15 +90,13 @@ public static class BuiltMarkup
 	internal static BuiltMarkup<TModel> Build<TModel>(
 		IEnumerable<MarkupNode<TModel>> nodes,
 		Dictionary<object, IEnumerable> cache,
-		HashSet<object> recursionCheck,
-		bool capContext = true
+		bool capContext
 	)
 	{
 		using var enumerator = nodes.GetEnumerator();
 		return Build<TModel, IEnumerator<MarkupNode<TModel>>>(
 			enumerator,
 			cache,
-			recursionCheck,
 			capContext
 		);
 	}
@@ -108,7 +104,6 @@ public static class BuiltMarkup
 	private static BuiltMarkup<TModel> Build<TModel, TEnumerator>(
 		TEnumerator nodes,
 		Dictionary<object, IEnumerable> cache,
-		HashSet<object> recursionCheck,
 		bool capContext
 	) where TEnumerator : IEnumerator<MarkupNode<TModel>>, allows ref struct
 	{
@@ -119,7 +114,7 @@ public static class BuiltMarkup
 		while (nodes.MoveNext())
 		{
 			var node = nodes.Current ?? throw new ArgumentNullException(nameof(nodes));
-			foreach (var result in node.Build(cache, recursionCheck, capContext))
+			foreach (var result in node.Build(cache, capContext))
 			{
 				if (result.Value is ReadOnlyMemory<byte> text)
 				{

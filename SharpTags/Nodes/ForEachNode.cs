@@ -47,14 +47,13 @@ public sealed class ForEachNode<TModel, TIterated> : MarkupNode<TModel>
 
 	private protected override IEnumerable<BuiltMarkupSegment<TModel>> BuildImplementation(
 		Dictionary<object, IEnumerable> cache,
-		HashSet<object> recursionCheck,
 		bool capContext
 	)
 	{
 		return this.children.Any()
 			? [new BuiltEnumerator<TModel, TIterated>(
 				this.iterator,
-				BuiltMarkup.Build(this.children, cache, recursionCheck)
+				BuiltMarkup.Build(this.children, cache, capContext)
 			)]
 			: [];
 	}
@@ -89,16 +88,9 @@ public sealed class ForEachNode<TModel, TIterated> : MarkupNode<TModel>
 		}
 	}
 
-	internal override void RecursionCheck(HashSet<object> set)
+	/// <inheritdoc />
+	internal override bool AncestorOf(object item)
 	{
-		if (!set.Add(this))
-		{
-			throw new RecursiveRelationshipException(nameof(ConditionalNode<>));
-		}
-		foreach (var node in this.children)
-		{
-			node.RecursionCheck(set);
-		}
-		set.Remove(this);
+		return this.children.Any(c => ReferenceEquals(c, item) || c.AncestorOf(item));
 	}
 }

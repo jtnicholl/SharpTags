@@ -72,7 +72,6 @@ public sealed class TernaryNode<TModel> : MarkupNode<TModel>
 
 	private protected override IEnumerable<BuiltMarkupSegment<TModel>> BuildImplementation(
 		Dictionary<object, IEnumerable> cache,
-		HashSet<object> recursionCheck,
 		bool capContext
 	)
 	{
@@ -80,7 +79,7 @@ public sealed class TernaryNode<TModel> : MarkupNode<TModel>
 
 		for (int i = this.fallback.Length - 1; i >= 0; i--)
 		{
-			buffer.AddRangeReversed(this.fallback[i].Build(cache, recursionCheck, capContext));
+			buffer.AddRangeReversed(this.fallback[i].Build(cache, capContext));
 		}
 
 		for (int i = this.conditions.Length - 1; i >= 0; i--)
@@ -94,7 +93,7 @@ public sealed class TernaryNode<TModel> : MarkupNode<TModel>
 			for (int j = this.children[i].Length - 1; j >= 0; j--)
 			{
 				buffer.AddRangeReversed(
-					this.children[i][j].Build(cache, recursionCheck, capContext)
+					this.children[i][j].Build(cache, capContext)
 				);
 			}
 
@@ -124,16 +123,12 @@ public sealed class TernaryNode<TModel> : MarkupNode<TModel>
 		return this.fallback;
 	}
 
-	internal override void RecursionCheck(HashSet<object> set)
+	/// <inheritdoc />
+	internal override bool AncestorOf(object item)
 	{
-		if (!set.Add(this))
-		{
-			throw new RecursiveRelationshipException(nameof(TernaryNode<>));
-		}
-		foreach (var node in this.children.SelectMany(c => c).Concat(this.fallback))
-		{
-			node.RecursionCheck(set);
-		}
-		set.Remove(this);
+		return this.children
+			.SelectMany(c => c)
+			.Concat(this.fallback)
+			.Any(c => ReferenceEquals(c, item) || c.AncestorOf(item));
 	}
 }

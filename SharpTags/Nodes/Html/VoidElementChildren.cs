@@ -7,7 +7,10 @@ using System.Text;
 
 namespace SharpTags.Nodes.Html;
 
-internal sealed class VoidElementChildren : IList<MarkupNode>
+/// <summary>
+/// An immutable, empty <see cref="IList{T}" />.
+/// </summary>
+public sealed class VoidElementChildren : IList<MarkupNode>
 {
 	int ICollection<MarkupNode>.Count => 0;
 	bool ICollection<MarkupNode>.IsReadOnly => true;

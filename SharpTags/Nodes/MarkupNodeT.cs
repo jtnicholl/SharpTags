@@ -3,6 +3,7 @@
 using System.Buffers;
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.Contracts;
 using System.IO.Pipelines;
 using SharpTags.Built;
 
@@ -51,6 +52,29 @@ public abstract class MarkupNode<TModel> :
 	public abstract void Render(IBufferWriter<byte> utf8Buffer, TModel model);
 
 	private protected MarkupNode() { }
+
+	[SuppressMessage("ReSharper", "PossibleMultipleEnumeration")]
+	internal IEnumerable<BuiltMarkupSegment<TModel>> Build(
+		Dictionary<object, IEnumerable> cache,
+		bool capContext
+	)
+	{
+		if (!cache.TryGetValue(this, out var result))
+		{
+			result = BuildImplementation(cache, capContext);
+			cache[this] = result;
+		}
+
+		return result.Cast<BuiltMarkupSegment<TModel>>();
+	}
+
+	private protected abstract IEnumerable<BuiltMarkupSegment<TModel>> BuildImplementation(
+		Dictionary<object, IEnumerable> cache,
+		bool capContext
+	);
+
+	[Pure]
+	internal abstract bool AncestorOf(object item);
 
 	/// <summary>
 	/// Implicitly convert a <see cref="TextValue{TModel}" /> to a <see cref="TextNode{TModel}" />.
@@ -113,29 +137,4 @@ public abstract class MarkupNode<TModel> :
 	{
 		return node?.AsTyped<TModel>();
 	}
-
-	[SuppressMessage("ReSharper", "PossibleMultipleEnumeration")]
-	internal IEnumerable<BuiltMarkupSegment<TModel>> Build(
-		Dictionary<object, IEnumerable> cache,
-		HashSet<object> recursionCheck,
-		bool capContext
-	)
-	{
-		RecursionCheck(recursionCheck);
-		if (!cache.TryGetValue(this, out var result))
-		{
-			result = BuildImplementation(cache, recursionCheck, capContext);
-			cache[this] = result;
-		}
-
-		return result.Cast<BuiltMarkupSegment<TModel>>();
-	}
-
-	private protected abstract IEnumerable<BuiltMarkupSegment<TModel>> BuildImplementation(
-		Dictionary<object, IEnumerable> cache,
-		HashSet<object> recursionCheck,
-		bool capContext
-	);
-
-	internal virtual void RecursionCheck(HashSet<object> set) { }
 }

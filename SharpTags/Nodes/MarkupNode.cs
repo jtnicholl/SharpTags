@@ -12,6 +12,8 @@ namespace SharpTags.Nodes;
 /// </summary>
 public closed class MarkupNode
 {
+	private protected MarkupNode() { }
+
 	/// <summary>
 	/// Write UTF-8 text to a <see cref="Stream" />.
 	/// </summary>
@@ -44,8 +46,6 @@ public closed class MarkupNode
 	/// <param name="utf8Buffer">The buffer to write text to.</param>
 	public abstract void Render(IBufferWriter<byte> utf8Buffer);
 
-	private protected MarkupNode() { }
-
 	/// <summary>
 	/// Convert this <see cref="MarkupNode" /> to a typed node.
 	/// </summary>
@@ -53,6 +53,9 @@ public closed class MarkupNode
 	/// <returns>A converted copy of this node.</returns>
 	[Pure]
 	public abstract MarkupNode<TModel> AsTyped<TModel>();
+
+	[Pure]
+	internal abstract bool AncestorOf(object item);
 
 	/// <summary>
 	/// Implicitly convert a <see cref="ReadOnlySpan{T}" /> of UTF-8 text to a
@@ -79,6 +82,4 @@ public closed class MarkupNode
 	{
 		return text is null ? null : new TextNode(text);
 	}
-
-	internal virtual void RecursionCheck(HashSet<object> set) { }
 }

@@ -41,10 +41,7 @@ internal sealed class PlainDateTimeAttributeTests
 	];
 
 	[TestCaseSource(nameof(EvaluateTestCases))]
-	public void Evaluate(
-		PlainDateTimeAttributeValue<DateOnly> value,
-		AttributeResult expected
-	)
+	public void Evaluate(PlainDateTimeAttributeValue<DateOnly> value, AttributeResult expected)
 	{
 		PlainDateTimeAttribute<DateOnly> attribute = new(value);
 

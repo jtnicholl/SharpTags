@@ -11,15 +11,14 @@ public sealed class RecursiveRelationshipException : Exception
 	/// <summary>
 	/// Construct a <see cref="RecursiveRelationshipException" />.
 	/// </summary>
-	public RecursiveRelationshipException()
-		: base("A node was added as a child to one of its own descendants.")
-	{ }
+	public RecursiveRelationshipException() : base("Cannot parent a node to itself.") { }
 
 	/// <summary>
 	/// Construct a <see cref="RecursiveRelationshipException" />.
 	/// </summary>
-	/// <param name="name">The name of the node type with the reference loop.</param>
-	public RecursiveRelationshipException(string name)
-		: base($"A(n) {name} was added as a child to one of its own descendants.")
+	/// <param name="parent">The name of the type of node which was being parented to.</param>
+	/// <param name="added">The name of the type of node which was being added as a child.</param>
+	public RecursiveRelationshipException(string parent, string added)
+		: base($"{added} is already an ancestor of this {parent}.")
 	{ }
 }

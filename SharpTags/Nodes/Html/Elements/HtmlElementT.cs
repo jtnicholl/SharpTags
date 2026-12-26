@@ -32,15 +32,10 @@ partial class HtmlElement<TModel> : MarkupElement<TModel>
 
 	private protected override IEnumerable<ITextRender<TModel>> Attributes => HtmlAttributes;
 
-	private protected HtmlElement(
-		ReadOnlyMemory<byte> name,
-		bool isVoid,
-		IList<MarkupNode<TModel>> children
-	) : base(name, isVoid, children) { }
+	private protected HtmlElement(ReadOnlyMemory<byte> name, bool isVoid) : base(name, isVoid) { }
 
 	private protected override IEnumerable<BuiltMarkupSegment<TModel>> BuildImplementation(
 		Dictionary<object, IEnumerable> cache,
-		HashSet<object> recursionCheck,
 		bool capContext
 	)
 	{
@@ -64,7 +59,7 @@ partial class HtmlElement<TModel> : MarkupElement<TModel>
 
 			foreach (var child in Children)
 			{
-				foreach (var result in child.Build(cache, recursionCheck, capContext))
+				foreach (var result in child.Build(cache, capContext))
 				{
 					yield return result;
 				}

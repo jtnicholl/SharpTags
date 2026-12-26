@@ -76,7 +76,6 @@ public sealed class TextNode<TModel> : MarkupNode<TModel>, IEquatable<TextNode<T
 
 	private protected override IEnumerable<BuiltMarkupSegment<TModel>> BuildImplementation(
 		Dictionary<object, IEnumerable> cache,
-		HashSet<object> recursionCheck,
 		bool capContext
 	)
 	{
@@ -88,6 +87,9 @@ public sealed class TextNode<TModel> : MarkupNode<TModel>, IEquatable<TextNode<T
 			null => [],
 		};
 	}
+
+	/// <inheritdoc />
+	internal override bool AncestorOf(object node) => false;
 
 	/// <inheritdoc />
 	[Pure]

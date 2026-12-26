@@ -47,6 +47,9 @@ public sealed class TextNode : MarkupNode, IEquatable<TextNode>
 	public override TextNode<TModel> AsTyped<TModel>() => new(Text);
 
 	/// <inheritdoc />
+	internal override bool AncestorOf(object item) => false;
+
+	/// <inheritdoc />
 	[Pure]
 	public bool Equals([NotNullWhen(true)] TextNode? other)
 	{

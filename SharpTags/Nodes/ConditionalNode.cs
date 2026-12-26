@@ -93,7 +93,6 @@ public sealed class ConditionalNode<TModel> : MarkupNode<TModel>
 
 	private protected override IEnumerable<BuiltMarkupSegment<TModel>> BuildImplementation(
 		Dictionary<object, IEnumerable> cache,
-		HashSet<object> recursionCheck,
 		bool capContext
 	)
 	{
@@ -110,7 +109,7 @@ public sealed class ConditionalNode<TModel> : MarkupNode<TModel>
 			for (int j = this.children[i].Length - 1; j >= 0; j--)
 			{
 				buffer.AddRangeReversed(
-					this.children[i][j].Build(cache, recursionCheck, capContext)
+					this.children[i][j].Build(cache, capContext)
 				);
 			}
 
@@ -127,16 +126,11 @@ public sealed class ConditionalNode<TModel> : MarkupNode<TModel>
 		}
 	}
 
-	internal override void RecursionCheck(HashSet<object> set)
+	/// <inheritdoc />
+	internal override bool AncestorOf(object item)
 	{
-		if (!set.Add(this))
-		{
-			throw new RecursiveRelationshipException(nameof(ConditionalNode<>));
-		}
-		foreach (var node in this.children.SelectMany(c => c))
-		{
-			node.RecursionCheck(set);
-		}
-		set.Remove(this);
+		return this.children
+			.SelectMany(c => c)
+			.Any(c => ReferenceEquals(c, item) || c.AncestorOf(item));
 	}
 }

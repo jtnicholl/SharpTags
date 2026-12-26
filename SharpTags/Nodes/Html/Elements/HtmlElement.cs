@@ -13,9 +13,5 @@ public closed partial class HtmlElement : MarkupElement
 	/// <seealso href="https://developer.mozilla.org/en-US/docs/Glossary/Void_element" />
 	public bool IsVoid => SelfClosing;
 
-	private protected HtmlElement(
-		ReadOnlyMemory<byte> name,
-		bool isVoid,
-		IList<MarkupNode> children
-	) : base(name, isVoid, children) { }
+	private protected HtmlElement(ReadOnlyMemory<byte> name, bool isVoid) : base(name, isVoid) { }
 }
