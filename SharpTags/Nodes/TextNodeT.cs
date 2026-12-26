@@ -75,8 +75,7 @@ public sealed class TextNode<TModel> : MarkupNode<TModel>, IEquatable<TextNode<T
 	}
 
 	private protected override IEnumerable<BuiltMarkupSegment<TModel>> BuildImplementation(
-		Dictionary<object, IEnumerable> cache,
-		bool capContext
+		Dictionary<object, IEnumerable> cache
 	)
 	{
 		return Text switch

@@ -5,7 +5,7 @@ using SharpTags.Nodes;
 namespace SharpTags;
 
 /// <summary>
-/// Synchronous iterator for a <see cref="ForEachNode{TModel,TIterated}" />.
+/// Iterator for a <see cref="ForEachNode{TModel, TIterated}" />.
 /// </summary>
 /// <typeparam name="TModel">The type which provides the iterator.</typeparam>
 /// <typeparam name="TIterated">The iterated type.</typeparam>

@@ -22,7 +22,7 @@ public static class BuiltMarkup
 	/// <returns>An immutable and optimized <see cref="BuiltMarkup{TModel}" />.</returns>
 	public static BuiltMarkup<TModel> Build<TModel>(params ReadOnlySpan<MarkupNode<TModel>> nodes)
 	{
-		return Build(nodes, true);
+		return Build(nodes, []);
 	}
 
 	/// <summary>
@@ -30,81 +30,37 @@ public static class BuiltMarkup
 	/// provided <paramref name="nodes" />.
 	/// </summary>
 	/// <param name="nodes">One or more <see cref="MarkupNode{TModel}" />s to build from.</param>
-	/// <param name="captureContext">
-	/// If <see langword="true" />, the render functions of the resulting
-	/// <see cref="BuiltMarkup{TModel}" /> will attempt to capture the
-	/// <see cref="SynchronizationContext" /> they are called from and invoke
-	/// all model delegates on it.
-	/// </param>
 	/// <typeparam name="TModel">
 	/// The type of model, which can be used to vary rendered output.
 	/// </typeparam>
 	/// <returns>An immutable and optimized <see cref="BuiltMarkup{TModel}" />.</returns>
-	public static BuiltMarkup<TModel> Build<TModel>(
-		ReadOnlySpan<MarkupNode<TModel>> nodes,
-		bool captureContext
-	)
-	{
-		return Build(nodes, [], captureContext);
-	}
-
-	/// <summary>
-	/// Build an immutable and optimized markup generator from one or more
-	/// provided <paramref name="nodes" />.
-	/// </summary>
-	/// <param name="nodes">One or more <see cref="MarkupNode{TModel}" />s to build from.</param>
-	/// <param name="captureContext">
-	/// If <see langword="true" /> (the default), the render functions of the
-	/// resulting <see cref="BuiltMarkup{TModel}" /> will attempt to
-	/// capture the <see cref="SynchronizationContext" /> or
-	/// <see cref="TaskScheduler" /> they are called from and invoke all model
-	/// delegates on it.
-	/// </param>
-	/// <typeparam name="TModel">
-	/// The type of model, which can be used to vary rendered output.
-	/// </typeparam>
-	/// <returns>An immutable and optimized <see cref="BuiltMarkup{TModel}" />.</returns>
-	public static BuiltMarkup<TModel> Build<TModel>(
-		IEnumerable<MarkupNode<TModel>> nodes,
-		bool captureContext = true
-	)
+	public static BuiltMarkup<TModel> Build<TModel>(IEnumerable<MarkupNode<TModel>> nodes)
 	{
 		ArgumentNullException.ThrowIfNull(nodes);
-		return Build(nodes, [], captureContext);
+		return Build(nodes, []);
 	}
 
 	internal static BuiltMarkup<TModel> Build<TModel>(
 		ReadOnlySpan<MarkupNode<TModel>> nodes,
-		Dictionary<object, IEnumerable> cache,
-		bool capContext
+		Dictionary<object, IEnumerable> cache
 	)
 	{
 		using var enumerator = nodes.GetEnumerator();
-		return Build<TModel, ReadOnlySpan<MarkupNode<TModel>>.Enumerator>(
-			enumerator,
-			cache,
-			capContext
-		);
+		return Build<TModel, ReadOnlySpan<MarkupNode<TModel>>.Enumerator>(enumerator, cache);
 	}
 
 	internal static BuiltMarkup<TModel> Build<TModel>(
 		IEnumerable<MarkupNode<TModel>> nodes,
-		Dictionary<object, IEnumerable> cache,
-		bool capContext
+		Dictionary<object, IEnumerable> cache
 	)
 	{
 		using var enumerator = nodes.GetEnumerator();
-		return Build<TModel, IEnumerator<MarkupNode<TModel>>>(
-			enumerator,
-			cache,
-			capContext
-		);
+		return Build<TModel, IEnumerator<MarkupNode<TModel>>>(enumerator, cache);
 	}
 
 	private static BuiltMarkup<TModel> Build<TModel, TEnumerator>(
 		TEnumerator nodes,
-		Dictionary<object, IEnumerable> cache,
-		bool capContext
+		Dictionary<object, IEnumerable> cache
 	) where TEnumerator : IEnumerator<MarkupNode<TModel>>, allows ref struct
 	{
 		using PooledList<byte> textBuffer = new();
@@ -114,7 +70,7 @@ public static class BuiltMarkup
 		while (nodes.MoveNext())
 		{
 			var node = nodes.Current ?? throw new ArgumentNullException(nameof(nodes));
-			foreach (var result in node.Build(cache, capContext))
+			foreach (var result in node.Build(cache))
 			{
 				if (result.Value is ReadOnlyMemory<byte> text)
 				{

@@ -35,8 +35,7 @@ partial class HtmlElement<TModel> : MarkupElement<TModel>
 	private protected HtmlElement(ReadOnlyMemory<byte> name, bool isVoid) : base(name, isVoid) { }
 
 	private protected override IEnumerable<BuiltMarkupSegment<TModel>> BuildImplementation(
-		Dictionary<object, IEnumerable> cache,
-		bool capContext
+		Dictionary<object, IEnumerable> cache
 	)
 	{
 		yield return MarkupElement.LessThan;
@@ -59,7 +58,7 @@ partial class HtmlElement<TModel> : MarkupElement<TModel>
 
 			foreach (var child in Children)
 			{
-				foreach (var result in child.Build(cache, capContext))
+				foreach (var result in child.Build(cache))
 				{
 					yield return result;
 				}

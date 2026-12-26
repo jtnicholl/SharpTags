@@ -71,15 +71,14 @@ public sealed class TernaryNode<TModel> : MarkupNode<TModel>
 	}
 
 	private protected override IEnumerable<BuiltMarkupSegment<TModel>> BuildImplementation(
-		Dictionary<object, IEnumerable> cache,
-		bool capContext
+		Dictionary<object, IEnumerable> cache
 	)
 	{
 		using var buffer = new PooledList<BuiltMarkupSegment<TModel>>();
 
 		for (int i = this.fallback.Length - 1; i >= 0; i--)
 		{
-			buffer.AddRangeReversed(this.fallback[i].Build(cache, capContext));
+			buffer.AddRangeReversed(this.fallback[i].Build(cache));
 		}
 
 		for (int i = this.conditions.Length - 1; i >= 0; i--)
@@ -92,9 +91,7 @@ public sealed class TernaryNode<TModel> : MarkupNode<TModel>
 
 			for (int j = this.children[i].Length - 1; j >= 0; j--)
 			{
-				buffer.AddRangeReversed(
-					this.children[i][j].Build(cache, capContext)
-				);
+				buffer.AddRangeReversed(this.children[i][j].Build(cache));
 			}
 
 			var skip = buffer.Count - startCount;

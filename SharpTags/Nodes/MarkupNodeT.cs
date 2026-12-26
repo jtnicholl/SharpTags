@@ -54,14 +54,11 @@ public abstract class MarkupNode<TModel> :
 	private protected MarkupNode() { }
 
 	[SuppressMessage("ReSharper", "PossibleMultipleEnumeration")]
-	internal IEnumerable<BuiltMarkupSegment<TModel>> Build(
-		Dictionary<object, IEnumerable> cache,
-		bool capContext
-	)
+	internal IEnumerable<BuiltMarkupSegment<TModel>> Build(Dictionary<object, IEnumerable> cache)
 	{
 		if (!cache.TryGetValue(this, out var result))
 		{
-			result = BuildImplementation(cache, capContext);
+			result = BuildImplementation(cache);
 			cache[this] = result;
 		}
 
@@ -69,8 +66,7 @@ public abstract class MarkupNode<TModel> :
 	}
 
 	private protected abstract IEnumerable<BuiltMarkupSegment<TModel>> BuildImplementation(
-		Dictionary<object, IEnumerable> cache,
-		bool capContext
+		Dictionary<object, IEnumerable> cache
 	);
 
 	[Pure]

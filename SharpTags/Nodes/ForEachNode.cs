@@ -46,15 +46,17 @@ public sealed class ForEachNode<TModel, TIterated> : MarkupNode<TModel>
 	}
 
 	private protected override IEnumerable<BuiltMarkupSegment<TModel>> BuildImplementation(
-		Dictionary<object, IEnumerable> cache,
-		bool capContext
+		Dictionary<object, IEnumerable> cache
 	)
 	{
 		return this.children.Any()
-			? [new BuiltEnumerator<TModel, TIterated>(
-				this.iterator,
-				BuiltMarkup.Build(this.children, cache, capContext)
-			)]
+			?
+			[
+				new BuiltEnumerator<TModel, TIterated>(
+					this.iterator,
+					BuiltMarkup.Build(this.children, cache)
+				)
+			]
 			: [];
 	}
 

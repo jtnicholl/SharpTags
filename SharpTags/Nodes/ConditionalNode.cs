@@ -92,8 +92,7 @@ public sealed class ConditionalNode<TModel> : MarkupNode<TModel>
 	}
 
 	private protected override IEnumerable<BuiltMarkupSegment<TModel>> BuildImplementation(
-		Dictionary<object, IEnumerable> cache,
-		bool capContext
+		Dictionary<object, IEnumerable> cache
 	)
 	{
 		using var buffer = new PooledList<BuiltMarkupSegment<TModel>>();
@@ -108,9 +107,7 @@ public sealed class ConditionalNode<TModel> : MarkupNode<TModel>
 
 			for (int j = this.children[i].Length - 1; j >= 0; j--)
 			{
-				buffer.AddRangeReversed(
-					this.children[i][j].Build(cache, capContext)
-				);
+				buffer.AddRangeReversed(this.children[i][j].Build(cache));
 			}
 
 			var skip = buffer.Count - startCount;
