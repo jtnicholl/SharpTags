@@ -36,7 +36,10 @@ public readonly struct PlainDateTimeAttributeValue : IUnion
 	/// <summary>
 	/// If this <see cref="PlainDateTimeAttributeValue" /> does not wrap <see langword="null" />.
 	/// </summary>
-	[MemberNotNullWhen(true, nameof(Value), nameof(Date), nameof(DateTime), nameof(Text))]
+	[MemberNotNullWhen(true, nameof(Value))]
+	[MemberNotNullWhen(true, nameof(Date))]
+	[MemberNotNullWhen(true, nameof(DateTime))]
+	[MemberNotNullWhen(true, nameof(Text))]
 	public bool HasValue => (this.data & typeMask) is dateOnlyBits or dateTimeBits;
 
 	/// <inheritdoc />
@@ -153,7 +156,10 @@ public readonly struct PlainDateTimeAttributeValue : IUnion
 	/// <see cref="System.DateTime" />, or <see langword="false" /> if it does
 	/// not.
 	/// </returns>
-	[MemberNotNullWhen(true, nameof(Value), nameof(Date), nameof(DateTime), nameof(Text))]
+	[MemberNotNullWhen(true, nameof(Value))]
+	[MemberNotNullWhen(true, nameof(Date))]
+	[MemberNotNullWhen(true, nameof(DateTime))]
+	[MemberNotNullWhen(true, nameof(Text))]
 	public bool TryGetValue(out DateTime value)
 	{
 		if ((this.data & typeMask) == dateTimeBits)
@@ -179,7 +185,10 @@ public readonly struct PlainDateTimeAttributeValue : IUnion
 	/// <see cref="PlainDateTimeAttributeValue" /> wraps a
 	/// <see cref="DateOnly" />, or <see langword="false" /> if it does not.
 	/// </returns>
-	[MemberNotNullWhen(true, nameof(Value), nameof(Date), nameof(DateTime), nameof(Text))]
+	[MemberNotNullWhen(true, nameof(Value))]
+	[MemberNotNullWhen(true, nameof(Date))]
+	[MemberNotNullWhen(true, nameof(DateTime))]
+	[MemberNotNullWhen(true, nameof(Text))]
 	public bool TryGetValue(out DateOnly value)
 	{
 		if ((this.data & typeMask) == dateOnlyBits)
