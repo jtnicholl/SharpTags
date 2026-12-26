@@ -16,22 +16,22 @@ internal static class Layouts
 	{
 		return new(
 			new Head<TModel>(
-				new Meta<TModel>
+				new Meta
 				{
 					CharacterSet = CharacterSet.Utf8,
 				},
-				new Meta<TModel>
+				new Meta
 				{
 					Name = "viewport",
 					Content = "width=device-width, initial-scale=1.0",
 				},
 				new Title<TModel>(pageTitle),
-				new Link<TModel>
+				new Link
 				{
 					Relationships = "stylesheet",
 					Href = "/css/site.css",
 				},
-				new Link<TModel>
+				new Link
 				{
 					Relationships = "icon",
 					Href = "/favicon.svg",
@@ -40,20 +40,20 @@ internal static class Layouts
 			new Body<TModel>(
 				new Header<TModel>(
 					new Navigation<TModel>(
-						new Anchor<TModel>(AppName)
+						new Anchor(AppName)
 						{
 							Class = "app-logo",
 							Href = "/",
 						},
-						new Anchor<TModel>("Home")
+						new Anchor("Home")
 						{
 							Href = "/",
 						},
-						new Anchor<TModel>("Elephants")
+						new Anchor("Elephants")
 						{
 							Href = "/elephants",
 						},
-						new Anchor<TModel>("Privacy")
+						new Anchor("Privacy")
 						{
 							Href = "/privacy",
 						},
@@ -63,7 +63,7 @@ internal static class Layouts
 							Children =
 							{
 								new ContentSpan<TModel>(new TextNode<TModel>(m => m.Username)),
-								new Image<TModel>
+								new Image
 								{
 									Source = "/images/user.svg",
 									AltText = "User icon",
@@ -86,8 +86,8 @@ internal static class Layouts
 					}
 				}
 			),
-			new Footer<TModel>(
-				new Div<TModel>(
+			new Footer(
+				new Div(
 					"© ",
 
 					// Note that below is a literal value and not a delegate.
@@ -97,7 +97,7 @@ internal static class Layouts
 					//new TextNode<TModel>(_ => new(DateTime.UtcNow.Year)),
 
 					$" — {AppName} — ",
-					new Anchor<TModel>("Privacy")
+					new Anchor("Privacy")
 					{
 						Class = "link",
 						Href = "/privacy",

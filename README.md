@@ -25,10 +25,10 @@ reduces the workload put on the garbage collector.
 Div<Elephant> div = new()
 {
 	Class = "elephant", // Assign a literal value...
-	Id = (Func<Elephant, string>)(el => el.Name), // ...or a delegate function!
+	Id = (Func<Elephant, string>)(el => el.Name), // ...or a function!
 	Children = // Child nodes can be passed into the constructor instead, if you prefer.
 	{
-		new Image<Elephant>
+		new Image
 		{
 			Source = "/images/elephant_icon.svg",
 		},
@@ -60,12 +60,12 @@ var builtDiv = div.Build();
 ```
 
 Building HTML nodes searches through your node tree, rendering any static text
-that doesn’t depend on the delegate functions to a single UTF-8 buffer. This is
-the recommended way to render HTML in most scenarios.
+that doesn’t depend on your functions to a single UTF-8 buffer. This is the
+recommended way to render HTML in most scenarios.
 
 When you use built nodes, they already know what functions they have and prepare
 the text before they begin writing. Mutable nodes, on the other hand, write to
-the output as they iterate through their contents. This means that your delegate
+the output as they iterate through their contents. This means that your
 functions might be invoked on the wrong `SynchronizationContext` or
 `TaskScheduler`, and if one throws an exception the written text will suddenly
 stop partway through. Built nodes avoid both of these problems.
@@ -80,8 +80,7 @@ SharpTags provides some advantages over Blazor, Razor Views, and Razor Pages:
 ## Why Not Use SharpTags?
 
 As mentioned above, SharpTags is in an early state, and its API is not stable.
-Additionally, it requires .NET 11, which as of writing has not released as
-stable.
+Additionally, it requires .NET 11, and is not compatible with earlier versions.
 
 No NuGet packages are provided at the moment. You could build them yourself, or
 use SharpTags as a [Git submodule](https://git-scm.com/book/en/v2/Git-Tools-Submodules).
